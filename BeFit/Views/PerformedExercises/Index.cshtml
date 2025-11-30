@@ -1,0 +1,59 @@
+﻿@model IEnumerable<BeFit.Models.PerformedExercise>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.ExerciseType)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.TrainingSession)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Load)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.SeriesCount)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.RepsPerSeries)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.ExerciseType.Name)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.TrainingSession.Id)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Load)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.SeriesCount)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.RepsPerSeries)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
