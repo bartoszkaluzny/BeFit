@@ -20,13 +20,11 @@ namespace BeFit.Controllers
             _context = context;
         }
 
-        // GET: ExerciseTypes
         public async Task<IActionResult> Index()
         {
             return View(await _context.ExerciseTypes.ToListAsync());
         }
 
-        // GET: ExerciseTypes/Details/5
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null) return NotFound();
@@ -39,7 +37,6 @@ namespace BeFit.Controllers
             return View(exerciseType);
         }
 
-        // --- SEKCJA ADMINA (Czysty kod bez ) ---
 
         [Authorize(Roles = "Admin")]
         public IActionResult Create()

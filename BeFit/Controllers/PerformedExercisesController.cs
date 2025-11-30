@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace BeFit.Controllers
 {
-    [Authorize] // Zabezpieczenie kontrolera
+    [Authorize]
     public class PerformedExercisesController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -24,13 +24,11 @@ namespace BeFit.Controllers
             _userManager = userManager;
         }
 
-        // GET: PerformedExercises
         public async Task<IActionResult> Index()
         {
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return Challenge();
 
-            // Pokazuj tylko ćwiczenia z sesji należących do tego użytkownika
             var applicationDbContext = _context.PerformedExercises
                 .Include(p => p.ExerciseType)
                 .Include(p => p.TrainingSession)
@@ -39,7 +37,6 @@ namespace BeFit.Controllers
             return View(await applicationDbContext.ToListAsync());
         }
 
-        // GET: PerformedExercises/Details/5
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null) return NotFound();
@@ -51,33 +48,27 @@ namespace BeFit.Controllers
 
             if (performedExercise == null) return NotFound();
 
-            // Weryfikacja właściciela
             var userId = _userManager.GetUserId(User);
             if (performedExercise.TrainingSession.UserId != userId) return Forbid();
 
             return View(performedExercise);
         }
 
-        // GET: PerformedExercises/Create
         public IActionResult Create()
         {
             var userId = _userManager.GetUserId(User);
 
-            // Poprawione listy rozwijane - wyświetlają "Name" zamiast "Id"
             ViewData["ExerciseTypeId"] = new SelectList(_context.ExerciseTypes, "Id", "Name");
 
-            // Lista sesji ograniczona tylko do sesji tego użytkownika
             ViewData["TrainingSessionId"] = new SelectList(_context.TrainingSessions.Where(t => t.UserId == userId), "Id", "StartTime");
 
             return View();
         }
 
-        // POST: PerformedExercises/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Id,ExerciseTypeId,TrainingSessionId,Load,SeriesCount,RepsPerSeries")] PerformedExercise performedExercise)
         {
-            // Sprawdź czy użytkownik próbuje dodać ćwiczenie do cudzej sesji
             var session = await _context.TrainingSessions.FindAsync(performedExercise.TrainingSessionId);
             var userId = _userManager.GetUserId(User);
 
@@ -96,13 +87,11 @@ namespace BeFit.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            // W razie błędu przywracamy listy (ponownie z "Name")
             ViewData["ExerciseTypeId"] = new SelectList(_context.ExerciseTypes, "Id", "Name", performedExercise.ExerciseTypeId);
             ViewData["TrainingSessionId"] = new SelectList(_context.TrainingSessions.Where(t => t.UserId == userId), "Id", "StartTime", performedExercise.TrainingSessionId);
             return View(performedExercise);
         }
 
-        // GET: PerformedExercises/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null) return NotFound();
@@ -116,13 +105,11 @@ namespace BeFit.Controllers
             var userId = _userManager.GetUserId(User);
             if (performedExercise.TrainingSession.UserId != userId) return Forbid();
 
-            // Poprawione listy przy edycji
             ViewData["ExerciseTypeId"] = new SelectList(_context.ExerciseTypes, "Id", "Name", performedExercise.ExerciseTypeId);
             ViewData["TrainingSessionId"] = new SelectList(_context.TrainingSessions.Where(t => t.UserId == userId), "Id", "StartTime", performedExercise.TrainingSessionId);
             return View(performedExercise);
         }
 
-        // POST: PerformedExercises/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("Id,ExerciseTypeId,TrainingSessionId,Load,SeriesCount,RepsPerSeries")] PerformedExercise performedExercise)
@@ -156,7 +143,6 @@ namespace BeFit.Controllers
             return View(performedExercise);
         }
 
-        // GET: PerformedExercises/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null) return NotFound();
@@ -174,7 +160,6 @@ namespace BeFit.Controllers
             return View(performedExercise);
         }
 
-        // POST: PerformedExercises/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
